@@ -14,6 +14,7 @@ import SectionHeader from "@/components/home/SectionHeader";
 import ProductRail from "@/components/home/ProductRail";
 import ClientProductStrip from "@/components/home/ClientProductStrip";
 import { TRYON_ENABLED } from "@/lib/features";
+import { ASK_LINE } from "@/lib/product-input-shared";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -42,6 +43,8 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
   const preview = !isActive(p);
   const [all, reviews, settings, cats, fbt] = await Promise.all([getProducts(), getApprovedReviews(p.id), getSettings(), getCategories(p.audience), getProductsByIds(p.frequentlyBoughtWith)]);
+  // "please ask us on WhatsApp for the price" only while the product has no price
+  const shownDetails = onRequest(p) ? p.details : p.details.filter((d) => !ASK_LINE.test(d));
   const similar = similarProducts(all, p, 8);
   const cat = cats.find((c) => c.slug === p.categorySlug);
   const url = `${SITE_URL}/product/${p.slug}`;
@@ -107,10 +110,10 @@ export default async function ProductPage({ params }: Props) {
               <summary className="flex cursor-pointer list-none items-center justify-between font-medium">Description <span className="transition group-open:rotate-45">+</span></summary>
               <p className="mt-3 text-sm leading-relaxed text-plum-900/80">{p.description}</p>
             </details>
-            {p.details.length > 0 && (
+            {shownDetails.length > 0 && (
               <details className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-medium">Fabric & care <span className="transition group-open:rotate-45">+</span></summary>
-                <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-plum-900/80">{p.details.map((d) => <li key={d}>{d}</li>)}</ul>
+                <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-plum-900/80">{shownDetails.map((d) => <li key={d}>{d}</li>)}</ul>
               </details>
             )}
             <details className="group py-4">

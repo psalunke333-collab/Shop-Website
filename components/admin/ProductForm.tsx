@@ -9,6 +9,7 @@ import type { Category, Product, ProductColor } from "@/lib/types";
 import { COLLECTIONS } from "@/lib/site";
 import { inr } from "@/lib/format";
 import { priceProblem, resolvePrices, variantQty, vkey } from "@/lib/variants";
+import { ASK_LINE } from "@/lib/product-input-shared";
 import { uploadPhoto } from "./uploadPhoto";
 import { FormMsg } from "./ui";
 import { TRYON_ENABLED } from "@/lib/features";
@@ -55,8 +56,10 @@ export default function ProductForm({
   const replaceInput = useRef<HTMLInputElement>(null);
 
   // prices
-  const [mrp, setMrp] = useState(p ? String(p.price) : "");
-  const [selling, setSelling] = useState(p ? String(p.sellingPrice ?? p.salePrice ?? p.price) : "");
+  // a "Price on request" product has no real price yet: start with empty boxes, not 0
+  const noPrice = !p || p.priceOnRequest || !p.price;
+  const [mrp, setMrp] = useState(noPrice ? "" : String(p.price));
+  const [selling, setSelling] = useState(noPrice ? "" : String(p.sellingPrice ?? p.salePrice ?? p.price));
   const [discount, setDiscount] = useState(p?.discountPrice ? String(p.discountPrice) : "");
 
   // sizes, colours, stock
@@ -273,7 +276,7 @@ export default function ProductForm({
               {skuTaken && <span className="mt-1 block text-xs text-red-600">This code is already used by another product.</span>}
             </F>
             <F label="Description *" wide><textarea name="description" required minLength={10} maxLength={3000} rows={4} defaultValue={p?.description} className="input" placeholder="Fabric, fit, occasion, what's special about it…" /></F>
-            <F label="Fabric & care – one per line (optional)" wide><textarea name="details" rows={3} defaultValue={p?.details.join("\n")} className="input" placeholder={"Fabric: Cotton\nCalf length\nHand wash cold"} /></F>
+            <F label="Fabric & care – one per line (optional)" wide><textarea name="details" rows={3} defaultValue={p?.details.filter((d) => !ASK_LINE.test(d)).join("\n")} className="input" placeholder={"Fabric: Cotton\nCalf length\nHand wash cold"} /></F>
           </div>
         </Box>
 
@@ -297,6 +300,7 @@ export default function ProductForm({
         {/* 4. Sizes & colours */}
         <Box step={4} title="Sizes and colours">
           <span className="label">Available sizes *</span>
+          <p className="-mt-1 mb-2 text-xs text-plum-900/55">For bags, clutches or one-size items, choose <b>Free Size</b>.</p>
           <div className="flex flex-wrap gap-2">
             {sizeList.map((s) => (
               <button type="button" key={s} onClick={() => toggleSize(s)} aria-pressed={sizes.includes(s)} className={`chip min-w-12 justify-center py-2 ${sizes.includes(s) ? "chip-active" : ""}`}>{s}</button>

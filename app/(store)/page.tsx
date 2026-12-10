@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, Truck, ShieldCheck, RotateCcw, MessageCircle, Star } from "lucide-react";
-import { getBanners, getCategories, getProducts, getSettings, currentFestiveTag } from "@/lib/data";
+import { getBanners, getShopCategories, getProducts, getSettings, currentFestiveTag } from "@/lib/data";
 import { COLLECTIONS, SLOGAN, INSTAGRAM_HANDLE, audiencePath } from "@/lib/site";
 import { Instagram } from "@/components/icons";
 import HeroSlider from "@/components/home/HeroSlider";
@@ -23,8 +23,8 @@ export default async function Home() {
     getProducts(),
     getBanners("hero"),
     getBanners("offer"),
-    getCategories("ladies"),
-    getCategories("kids"),
+    getShopCategories("ladies"),
+    getShopCategories("kids"),
     getSettings(),
     db.find("reviews", (r) => r.approved && !!r.photo),
   ]);

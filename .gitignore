@@ -16,3 +16,6 @@ public/uploads/*
 # Original photo files from the owner (large; processed copies are in public/uploads/products)
 photos/
 .netlify-deploy.log
+
+# Local phone preview page (not published)
+public/phone.html

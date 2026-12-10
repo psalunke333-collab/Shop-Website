@@ -164,10 +164,31 @@ async function ready() {
   await g.__acInit;
 }
 
+/*
+ * Short read cache for whole collections (hosted database only).
+ * The database is far from the server, and one page can ask for the same list several times.
+ * Identical reads in flight are shared and results are reused for CACHE_MS; any write on this
+ * server clears that collection at once. Single-record reads (db.get) – used for stock and
+ * orders – always go to the database.
+ */
+const CACHE_MS = 15_000;
+const gc = globalThis as unknown as { __acCache?: Map<CollectionName, { at: number; p: Promise<unknown[]> }> };
+const cache = (gc.__acCache ??= new Map());
+const useCache = backend !== fileBackend;
+function forget(c: CollectionName) {
+  cache.delete(c);
+}
+
 export const db = {
   async all<K extends CollectionName>(c: K): Promise<Doc<K>[]> {
     await ready();
-    return backend.all(c);
+    if (!useCache) return backend.all(c);
+    const hit = cache.get(c);
+    if (hit && Date.now() - hit.at < CACHE_MS) return structuredClone(await hit.p) as Doc<K>[];
+    const p = backend.all(c);
+    cache.set(c, { at: Date.now(), p });
+    p.catch(() => cache.get(c)?.p === p && cache.delete(c));
+    return structuredClone(await p);
   },
   async get<K extends CollectionName>(c: K, id: string): Promise<Doc<K> | null> {
     await ready();
@@ -181,19 +202,25 @@ export const db = {
   },
   async put<K extends CollectionName>(c: K, doc: Doc<K>): Promise<Doc<K>> {
     await ready();
+    forget(c);
     await backend.put(c, doc);
+    forget(c);
     return doc;
   },
   async update<K extends CollectionName>(c: K, id: string, patch: Partial<Doc<K>>): Promise<Doc<K> | null> {
     const cur = await this.get(c, id);
     if (!cur) return null;
     const next = { ...cur, ...patch } as Doc<K>;
+    forget(c);
     await backend.put(c, next);
+    forget(c);
     return next;
   },
   async remove(c: CollectionName, id: string) {
     await ready();
+    forget(c);
     await backend.remove(c, id);
+    forget(c);
   },
 };
 

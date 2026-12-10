@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Audience } from "@/lib/types";
-import { getCategories, getProducts, parseFilters } from "@/lib/data";
+import { getCategories, getShopCategories, getProducts, parseFilters } from "@/lib/data";
 import { audienceLabel, audiencePath } from "@/lib/site";
 import Listing from "./Listing";
 
@@ -32,7 +32,7 @@ export async function audienceMetadata(audience: Audience, sub?: string[]): Prom
 }
 
 export default async function AudiencePage({ audience, sub, searchParams }: { audience: Audience; sub?: string[]; searchParams: SP }) {
-  const [cats, products] = await Promise.all([getCategories(audience), getProducts()]);
+  const [cats, shopCats, products] = await Promise.all([getCategories(audience), getShopCategories(audience), getProducts()]);
   const cat = sub?.[0] ? cats.find((c) => c.slug === sub[0]) : undefined;
   if (sub?.length && (!cat || sub.length > 1)) notFound();
   const base = products.filter((p) => p.audience === audience && (!cat || p.categorySlug === cat.slug));
@@ -50,7 +50,7 @@ export default async function AudiencePage({ audience, sub, searchParams }: { au
       categoryNames={names}
       showCategoryFilter={!cat}
       crumbs={[{ label: "Home", href: "/" }, { label: audienceLabel[audience], href: cat ? path : undefined }, ...(cat ? [{ label: cat.name }] : [])]}
-      chips={[{ label: "All", href: path, active: !cat }, ...cats.map((c) => ({ label: c.name, href: `${path}/${c.slug}`, active: c.slug === cat?.slug }))]}
+      chips={[{ label: "All", href: path, active: !cat }, ...shopCats.map((c) => ({ label: c.name, href: `${path}/${c.slug}`, active: c.slug === cat?.slug }))]}
     />
   );
 }

@@ -161,8 +161,9 @@ Copy `.env.example` to `.env.local` (local) or add the same variables in your ho
 - **Database:** Supabase project `vvqnautzdnzoqktloytq` (Singapore). `DATABASE_URL` must be the **Transaction pooler** address (port **6543**) with the password URL-encoded (`@` → `%40`). The code sends at most one query per connection at a time, because the pooler stalls otherwise.
 - **Photos:** product photos already in `public/uploads/products` are deployed with the code. Photos uploaded later in Admin are saved in the database (table `ac_files`), so Cloudinary isn't needed. Cloudinary or Supabase Storage keys are used instead if you add them.
 - **Netlify environment variables:** `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DATABASE_URL`, `GROQ_API_KEY`. They're set in Netlify → Project configuration → Environment variables. After changing one, trigger a new deploy.
-- **This computer uses the same live database** (`DATABASE_URL` in `.env.local`). Anything changed at http://localhost:3000/admin changes the live shop too. The old local file `.data/db.json` is no longer used.
-- **Copying the local file to the database again:** `npm run push-db` (overwrites records with the same id; for one-off use only).
+- **This computer uses a separate test copy** (`.data/db.json`), because `DATABASE_URL` is empty in `.env.local`. Nothing done at http://localhost:3000 changes the live shop. The live database address is kept as `LIVE_DATABASE_URL`. Enter real prices and stock in the **live** admin.
+- **Phone preview (this computer only):** http://localhost:3000/phone.html shows the local site in a phone frame. The file `public/phone.html` is not published.
+- **Copying the local test copy to the live database:** `npm run push-db` overwrites live records with the same id, so use it only on purpose.
 
 ---
 

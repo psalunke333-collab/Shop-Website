@@ -14,6 +14,13 @@ export async function getCategories(audience?: Audience): Promise<Category[]> {
   return all.filter((c) => !audience || c.audience === audience).sort((a, b) => a.sort - b.sort);
 }
 
+/** Categories that have at least one product on sale – used for the shop menu, category buttons and homepage. Empty categories stay in Admin and appear here once they get a product. */
+export async function getShopCategories(audience?: Audience): Promise<Category[]> {
+  const [cats, products] = await Promise.all([getCategories(audience), getProducts()]);
+  const used = new Set(products.map((p) => p.audience + "/" + p.categorySlug));
+  return cats.filter((c) => used.has(c.audience + "/" + c.slug));
+}
+
 export async function getBanners(placement: Banner["placement"]) {
   const all = await db.all("banners");
   return all.filter((b) => b.active && b.placement === placement).sort((a, b) => a.sort - b.sort);

@@ -1,4 +1,5 @@
 import "server-only";
+import { ASK_LINE } from "@/lib/product-input-shared";
 import { db, newId } from "./db";
 import { sendEmail, sendWhatsApp } from "./notify";
 import { SITE_URL } from "./site";
@@ -121,7 +122,8 @@ export function buildProduct(input: ProductInput, existing: Product | null, all:
     audience: input.audience as Product["audience"],
     categorySlug: input.categorySlug,
     description: input.description.trim(),
-    details: input.details.map((d) => d.trim()).filter(Boolean).slice(0, 20),
+    // the "please ask us on WhatsApp" note only applies while the product had no price
+    details: input.details.map((d) => d.trim()).filter((d) => d && !ASK_LINE.test(d)).slice(0, 20),
     ...prices,
     priceOnRequest: false,
     images,

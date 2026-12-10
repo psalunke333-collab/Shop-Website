@@ -1,4 +1,4 @@
-import { getCategories, getSettings } from "@/lib/data";
+import { getShopCategories, getSettings } from "@/lib/data";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
@@ -8,7 +8,7 @@ import ChatAssistant from "@/components/chat/ChatAssistant";
 import { getPublicChatConfig } from "@/lib/chatbot/config";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [settings, ladies, kids, chat] = await Promise.all([getSettings(), getCategories("ladies"), getCategories("kids"), getPublicChatConfig()]);
+  const [settings, ladies, kids, chat] = await Promise.all([getSettings(), getShopCategories("ladies"), getShopCategories("kids"), getPublicChatConfig()]);
   return (
     <>
       <Header

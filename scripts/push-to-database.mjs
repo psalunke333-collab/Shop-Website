@@ -14,9 +14,9 @@ function loadEnv(file) {
 }
 loadEnv(path.resolve(".env.local"));
 
-const url = process.env.DATABASE_URL;
+const url = process.env.LIVE_DATABASE_URL || process.env.DATABASE_URL;
 if (!url) {
-  console.error("DATABASE_URL is not set in .env.local");
+  console.error("LIVE_DATABASE_URL (or DATABASE_URL) is not set in .env.local");
   process.exit(1);
 }
 const file = path.resolve(".data/db.json");
