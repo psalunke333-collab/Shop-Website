@@ -62,7 +62,7 @@ export default async function Settings() {
         <Panel title="Integrations (environment variables)">
           <ul className="space-y-2 text-sm">
             <li>{razorpayConfigured() ? "✅" : "⚠️"} Razorpay payments – {razorpayConfigured() ? "connected" : "COD only"}</li>
-            <li>{process.env.CLOUDINARY_CLOUD_NAME || process.env.SUPABASE_SERVICE_ROLE_KEY ? "✅" : "ℹ️"} Image storage – {process.env.CLOUDINARY_CLOUD_NAME ? "Cloudinary" : process.env.SUPABASE_SERVICE_ROLE_KEY ? "Supabase Storage" : "local folder (set Supabase or Cloudinary before deploying)"}</li>
+            <li>{process.env.CLOUDINARY_CLOUD_NAME || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.DATABASE_URL ? "✅" : "ℹ️"} Image storage – {process.env.CLOUDINARY_CLOUD_NAME ? "Cloudinary" : process.env.SUPABASE_SERVICE_ROLE_KEY ? "Supabase Storage" : process.env.DATABASE_URL ? "saved in the database" : "local folder (set DATABASE_URL before deploying)"}</li>
             <li>{process.env.DATABASE_URL ? "✅" : "ℹ️"} Database – {process.env.DATABASE_URL ? "PostgreSQL" : "local file (set DATABASE_URL before deploying)"}</li>
             <li>{process.env.RESEND_API_KEY ? "✅" : "⚠️"} Email (order updates and “Forgot password” links) – {process.env.RESEND_API_KEY ? "connected" : "not set up: reset links can't be emailed yet"}</li>
             <li>{process.env.WHATSAPP_CLOUD_TOKEN ? "✅" : "ℹ️"} WhatsApp Cloud API notifications</li>

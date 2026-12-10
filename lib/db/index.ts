@@ -167,6 +167,35 @@ export const db = {
   },
 };
 
+/* ───────────── Photo files kept in PostgreSQL (hosted sites without Cloudinary / Supabase Storage) ───────────── */
+export const filesInDatabase = () => !!process.env.DATABASE_URL;
+
+function fileSql() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const postgres = require("postgres") as typeof import("postgres").default;
+  const url = process.env.DATABASE_URL!;
+  const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres>; __acFilesInit?: Promise<unknown> };
+  const sql = (gs.__acSql ??= postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 5, prepare: false }));
+  gs.__acFilesInit ??= sql.unsafe(
+    "create table if not exists ac_files (id text primary key, mime text not null, data bytea not null, created_at timestamptz not null default now())",
+  );
+  return { sql, ready: gs.__acFilesInit };
+}
+
+/** Saves a photo; `key` is "<folder>/<file>.<ext>" and the photo is served at /uploads/<key>. */
+export async function saveFile(key: string, mime: string, data: Buffer) {
+  const { sql, ready } = fileSql();
+  await ready;
+  await sql.unsafe("insert into ac_files (id, mime, data) values ($1, $2, $3) on conflict (id) do update set mime = excluded.mime, data = excluded.data", [key, mime, data]);
+}
+
+export async function readFile(key: string): Promise<{ mime: string; data: Buffer } | null> {
+  const { sql, ready } = fileSql();
+  await ready;
+  const rows = await sql.unsafe("select mime, data from ac_files where id = $1", [key]);
+  return rows[0] ? { mime: rows[0].mime as string, data: rows[0].data as Buffer } : null;
+}
+
 export function newId(prefix = "") {
   return prefix + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 }

@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { filesInDatabase, readFile } from "@/lib/db";
 
 /**
  * Serves photos uploaded through the admin portal when no cloud photo storage is configured.
@@ -17,6 +18,14 @@ export async function GET(_: Request, { params }: { params: Promise<{ path: stri
   }
   const file = path.join(ROOT, parts[0], parts[1]);
   if (!file.startsWith(ROOT + path.sep)) return new Response("Not found", { status: 404 });
+  if (filesInDatabase()) {
+    const f = await readFile(`${parts[0]}/${parts[1]}`).catch(() => null);
+    if (f) {
+      return new Response(new Uint8Array(f.data), {
+        headers: { "Content-Type": f.mime, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+      });
+    }
+  }
   try {
     const buf = await fs.readFile(file);
     return new Response(new Uint8Array(buf), {

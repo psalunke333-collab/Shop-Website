@@ -2,6 +2,7 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
+import { filesInDatabase, saveFile } from "@/lib/db";
 
 const ALLOWED: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const MAX_UPLOAD = 6 * 1024 * 1024;
@@ -58,6 +59,13 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
   }
 
   const safeFolder = folder.replace(/[^a-z0-9-]/gi, "");
+
+  // Hosted with a database but no cloud photo storage: keep the photo in the database
+  if (filesInDatabase()) {
+    const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${ALLOWED[mime]}`;
+    await saveFile(`${safeFolder || "misc"}/${name}`, mime, buf);
+    return `/uploads/${safeFolder || "misc"}/${name}`;
+  }
   const dir = path.join(process.cwd(), "public", "uploads", safeFolder);
   await fs.mkdir(dir, { recursive: true });
   const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${ALLOWED[mime]}`;
