@@ -1,6 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
+import postgres from "postgres";
 import type { CollectionName, Collections } from "@/lib/types";
 import { buildSeed } from "./seed";
 import { migrate } from "./migrate";
@@ -86,8 +87,6 @@ function tableName(c: CollectionName) {
 }
 
 function pgBackend(url: string): Backend {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const postgres = require("postgres") as typeof import("postgres").default;
   const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres> };
   const sql = (gs.__acSql ??= postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 5, prepare: false }));
   return {
@@ -171,8 +170,6 @@ export const db = {
 export const filesInDatabase = () => !!process.env.DATABASE_URL;
 
 function fileSql() {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const postgres = require("postgres") as typeof import("postgres").default;
   const url = process.env.DATABASE_URL!;
   const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres>; __acFilesInit?: Promise<unknown> };
   const sql = (gs.__acSql ??= postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 5, prepare: false }));
