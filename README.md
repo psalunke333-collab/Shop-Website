@@ -153,12 +153,16 @@ Copy `.env.example` to `.env.local` (local) or add the same variables in your ho
 
 ---
 
-## 5. Deploying (Vercel)
+## 5. Live site (Netlify + Supabase)
 
-1. Create a Supabase project and copy the **connection string** (Settings → Database, "Transaction pooler", port 6543) into `DATABASE_URL`. Tables are created and seeded automatically on the first request. `supabase/schema.sql` is there if you prefer to create them yourself.
-2. Add Cloudinary keys (Vercel's filesystem is read-only, so uploads need Cloudinary).
-3. Set `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`, plus the FASHN and Razorpay keys.
-4. Push to GitHub, import the repo in Vercel and deploy.
+**Live address:** https://aparna-collections.netlify.app  ·  **Code:** https://github.com/psalunke333-collab/Shop-Website
+
+- **Publishing changes:** every push to the  branch on GitHub makes Netlify build and publish the site automatically (3–5 minutes). Netlify can't build this site from a Windows computer, so always deploy through GitHub, not .
+- **Database:** Supabase project  (Singapore).  must be the **Transaction pooler** address (port **6543**) with the password URL-encoded ( → ). The code sends at most one query per connection at a time, because the pooler stalls otherwise.
+- **Photos:** product photos already in  are deployed with the code. Photos uploaded later in Admin are saved in the database (table ), so Cloudinary isn't needed. Cloudinary or Supabase Storage keys are used instead if you add them.
+- **Netlify environment variables:** , , , , , . They're set in Netlify → Project configuration → Environment variables. After changing one, trigger a new deploy.
+- **This computer uses the same live database** ( in ). Anything changed at http://localhost:3000/admin changes the live shop too. The old local file  is no longer used.
+- **Copying the local file to the database again:**  (overwrites records with the same id; for one-off use only).
 
 ---
 
