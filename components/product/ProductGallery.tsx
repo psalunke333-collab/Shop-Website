@@ -44,7 +44,9 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
             style={zoom ? { transform: "scale(2)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
           />
           <span className="pointer-events-none absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs text-plum-800 shadow">
-            <ZoomIn className="size-3.5" /> Hover to zoom · click to enlarge
+            <ZoomIn className="size-3.5" />
+            <span className="[@media(hover:hover)]:hidden">Tap to enlarge</span>
+            <span className="hidden [@media(hover:hover)]:inline">Hover to zoom · click to enlarge</span>
           </span>
         </div>
         {list.length > 1 && (
