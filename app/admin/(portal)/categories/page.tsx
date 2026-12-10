@@ -1,0 +1,47 @@
+import Image from "next/image";
+import { db } from "@/lib/db";
+import { PageHead, Panel } from "@/components/admin/ui";
+import SimpleForm from "@/components/admin/SimpleForm";
+import { DeleteButton } from "@/components/admin/Buttons";
+import { deleteCategory, saveCategory } from "@/app/admin/actions";
+
+export default async function Categories() {
+  const [cats, products] = await Promise.all([db.all("categories"), db.all("products")]);
+  const count = (slug: string, aud: string) => products.filter((p) => p.categorySlug === slug && p.audience === aud).length;
+  return (
+    <div className="space-y-6">
+      <PageHead title="Categories" sub="These appear in the menu, filters and category pages." />
+      <Panel title="Add category">
+        <SimpleForm action={saveCategory} submit="Add category" className="grid gap-3 sm:grid-cols-4">
+          <input name="name" required placeholder="Category name" className="input" />
+          <select name="audience" className="input"><option value="ladies">Ladies</option><option value="kids">Kids</option></select>
+          <input name="sort" type="number" placeholder="Order (optional)" className="input" />
+          <input name="image" type="file" accept="image/*" className="input py-2 text-xs" />
+        </SimpleForm>
+      </Panel>
+      {(["ladies", "kids"] as const).map((aud) => (
+        <Panel key={aud} title={aud === "ladies" ? "Ladies" : "Kids"}>
+          <div className="grid gap-3 md:grid-cols-2">
+            {cats.filter((c) => c.audience === aud).sort((a, b) => a.sort - b.sort).map((c) => (
+              <details key={c.id} className="rounded-xl border border-lilac-100 p-3">
+                <summary className="flex cursor-pointer list-none items-center gap-3">
+                  <div className="relative size-10 overflow-hidden rounded-full bg-lilac-50">{c.image && <Image src={c.image} alt="" fill sizes="40px" className="object-cover" />}</div>
+                  <span className="flex-1 font-medium">{c.name}</span>
+                  <span className="text-xs text-plum-900/50">{count(c.slug, aud)} products</span>
+                </summary>
+                <SimpleForm action={saveCategory} className="mt-3 grid gap-2 sm:grid-cols-3">
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="audience" value={c.audience} />
+                  <input name="name" defaultValue={c.name} className="input" />
+                  <input name="sort" type="number" defaultValue={c.sort} className="input" />
+                  <input name="image" type="file" accept="image/*" className="input py-2 text-xs" />
+                </SimpleForm>
+                <div className="mt-2"><DeleteButton action={deleteCategory.bind(null, c.id)} label={`Delete category "${c.name}"?`} /></div>
+              </details>
+            ))}
+          </div>
+        </Panel>
+      ))}
+    </div>
+  );
+}

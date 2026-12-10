@@ -1,0 +1,17 @@
+node_modules
+.next
+.netlify
+.env
+.env.local
+.env*.local
+.data
+next-env.d.ts
+*.tsbuildinfo
+
+# Uploads: keep the product photos (needed by the live site), ignore everything else
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/products/
+
+# Original photo files from the owner (large; processed copies are in public/uploads/products)
+photos/

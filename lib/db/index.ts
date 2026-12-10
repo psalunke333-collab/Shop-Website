@@ -1,0 +1,172 @@
+import "server-only";
+import { promises as fs } from "fs";
+import path from "path";
+import type { CollectionName, Collections } from "@/lib/types";
+import { buildSeed } from "./seed";
+import { migrate } from "./migrate";
+
+/**
+ * Small document-style data layer with two interchangeable backends:
+ *  - JSON file (.data/db.json): zero configuration, ideal for local demo.
+ *  - PostgreSQL / Supabase (DATABASE_URL): one table per collection,
+ *    (id text primary key, data jsonb). See supabase/schema.sql.
+ * The rest of the app only uses the functions exported here.
+ */
+
+type Doc<K extends CollectionName> = Collections[K];
+type Store = { [K in CollectionName]: Doc<K>[] };
+
+const ALL: CollectionName[] = [
+  "users", "products", "categories", "orders", "coupons", "reviews", "banners",
+  "settings", "subscribers", "notifyRequests", "carts", "messages", "outbox", "passwordResets",
+  "chatbot", "chatSessions", "chatSearches",
+];
+
+export interface Backend {
+  all<K extends CollectionName>(c: K): Promise<Doc<K>[]>;
+  get<K extends CollectionName>(c: K, id: string): Promise<Doc<K> | null>;
+  put<K extends CollectionName>(c: K, doc: Doc<K>): Promise<void>;
+  remove(c: CollectionName, id: string): Promise<void>;
+  init(): Promise<void>;
+}
+
+/* ───────────── JSON file backend ───────────── */
+const DATA_DIR = path.join(process.cwd(), ".data");
+const DB_FILE = path.join(DATA_DIR, "db.json");
+
+const g = globalThis as unknown as { __acStore?: Store; __acWrite?: Promise<void>; __acInit?: Promise<void> };
+
+const fileBackend: Backend = {
+  async init() {
+    if (g.__acStore) return;
+    try {
+      const raw = await fs.readFile(DB_FILE, "utf8");
+      g.__acStore = JSON.parse(raw) as Store;
+      for (const c of ALL) if (!g.__acStore[c]) (g.__acStore as Record<string, unknown[]>)[c] = [];
+    } catch {
+      g.__acStore = buildSeed() as Store;
+      await persist();
+    }
+  },
+  async all(c) {
+    return structuredClone(g.__acStore![c]);
+  },
+  async get(c, id) {
+    const d = g.__acStore![c].find((x) => (x as { id: string }).id === id);
+    return d ? structuredClone(d) : null;
+  },
+  async put(c, doc) {
+    const list = g.__acStore![c] as { id: string }[];
+    const i = list.findIndex((x) => x.id === (doc as { id: string }).id);
+    if (i >= 0) list[i] = structuredClone(doc) as { id: string };
+    else list.push(structuredClone(doc) as { id: string });
+    await persist();
+  },
+  async remove(c, id) {
+    (g.__acStore as Record<string, { id: string }[]>)[c] = (g.__acStore![c] as { id: string }[]).filter((x) => x.id !== id);
+    await persist();
+  },
+};
+
+async function persist() {
+  // serialise writes so concurrent requests never corrupt the file
+  const prev = g.__acWrite ?? Promise.resolve();
+  g.__acWrite = prev.then(async () => {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tmp = DB_FILE + ".tmp";
+    await fs.writeFile(tmp, JSON.stringify(g.__acStore));
+    await fs.rename(tmp, DB_FILE);
+  });
+  return g.__acWrite;
+}
+
+/* ───────────── PostgreSQL backend ───────────── */
+function tableName(c: CollectionName) {
+  return "ac_" + c.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase());
+}
+
+function pgBackend(url: string): Backend {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const postgres = require("postgres") as typeof import("postgres").default;
+  const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres> };
+  const sql = (gs.__acSql ??= postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 5, prepare: false }));
+  return {
+    async init() {
+      for (const c of ALL) {
+        await sql.unsafe(
+          `create table if not exists ${tableName(c)} (id text primary key, data jsonb not null, created_at timestamptz not null default now(), updated_at timestamptz not null default now())`,
+        );
+      }
+      const [{ n }] = await sql.unsafe(`select count(*)::int as n from ${tableName("settings")}`);
+      if (n === 0) {
+        const seed = buildSeed() as Store;
+        for (const c of ALL) for (const d of seed[c]) await this.put(c, d as never);
+      }
+    },
+    async all(c) {
+      const rows = await sql.unsafe(`select data from ${tableName(c)} order by created_at asc`);
+      return rows.map((r) => r.data);
+    },
+    async get(c, id) {
+      const rows = await sql.unsafe(`select data from ${tableName(c)} where id = $1`, [id]);
+      return rows[0]?.data ?? null;
+    },
+    async put(c, doc) {
+      const id = (doc as { id: string }).id;
+      await sql.unsafe(
+        `insert into ${tableName(c)} (id, data) values ($1, $2::jsonb) on conflict (id) do update set data = excluded.data, updated_at = now()`,
+        [id, JSON.stringify(doc)],
+      );
+    },
+    async remove(c, id) {
+      await sql.unsafe(`delete from ${tableName(c)} where id = $1`, [id]);
+    },
+  };
+}
+
+const backend: Backend = process.env.DATABASE_URL ? pgBackend(process.env.DATABASE_URL) : fileBackend;
+
+async function ready() {
+  g.__acInit ??= backend.init().then(() => migrate(backend)).catch((e) => {
+    g.__acInit = undefined;
+    throw e;
+  });
+  await g.__acInit;
+}
+
+export const db = {
+  async all<K extends CollectionName>(c: K): Promise<Doc<K>[]> {
+    await ready();
+    return backend.all(c);
+  },
+  async get<K extends CollectionName>(c: K, id: string): Promise<Doc<K> | null> {
+    await ready();
+    return backend.get(c, id);
+  },
+  async find<K extends CollectionName>(c: K, pred: (d: Doc<K>) => boolean): Promise<Doc<K>[]> {
+    return (await this.all(c)).filter(pred);
+  },
+  async findOne<K extends CollectionName>(c: K, pred: (d: Doc<K>) => boolean): Promise<Doc<K> | null> {
+    return (await this.all(c)).find(pred) ?? null;
+  },
+  async put<K extends CollectionName>(c: K, doc: Doc<K>): Promise<Doc<K>> {
+    await ready();
+    await backend.put(c, doc);
+    return doc;
+  },
+  async update<K extends CollectionName>(c: K, id: string, patch: Partial<Doc<K>>): Promise<Doc<K> | null> {
+    const cur = await this.get(c, id);
+    if (!cur) return null;
+    const next = { ...cur, ...patch } as Doc<K>;
+    await backend.put(c, next);
+    return next;
+  },
+  async remove(c: CollectionName, id: string) {
+    await ready();
+    await backend.remove(c, id);
+  },
+};
+
+export function newId(prefix = "") {
+  return prefix + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+}
