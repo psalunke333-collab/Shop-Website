@@ -86,9 +86,18 @@ function tableName(c: CollectionName) {
   return "ac_" + c.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase());
 }
 
+/** Rows saved by an older version could hold the JSON as a text value; read both shapes. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const asDoc = (v: unknown): any => (typeof v === "string" ? JSON.parse(v) : v);
+
+/** One small pool per server instance. Use the Supabase *session* pooler (port 5432): the transaction pooler (6543) stalls on pipelined queries. */
+function connect(url: string) {
+  return postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 3, idle_timeout: 20, connect_timeout: 15, prepare: false, onnotice: () => {} });
+}
+
 function pgBackend(url: string): Backend {
   const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres> };
-  const sql = (gs.__acSql ??= postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 5, prepare: false }));
+  const sql = (gs.__acSql ??= connect(url));
   return {
     async init() {
       for (const c of ALL) {
@@ -104,16 +113,16 @@ function pgBackend(url: string): Backend {
     },
     async all(c) {
       const rows = await sql.unsafe(`select data from ${tableName(c)} order by created_at asc`);
-      return rows.map((r) => r.data);
+      return rows.map((r) => asDoc(r.data));
     },
     async get(c, id) {
       const rows = await sql.unsafe(`select data from ${tableName(c)} where id = $1`, [id]);
-      return rows[0]?.data ?? null;
+      return rows[0] ? asDoc(rows[0].data) : null;
     },
     async put(c, doc) {
       const id = (doc as { id: string }).id;
       await sql.unsafe(
-        `insert into ${tableName(c)} (id, data) values ($1, $2::jsonb) on conflict (id) do update set data = excluded.data, updated_at = now()`,
+        `insert into ${tableName(c)} (id, data) values ($1, $2::text::jsonb) on conflict (id) do update set data = excluded.data, updated_at = now()`,
         [id, JSON.stringify(doc)],
       );
     },
@@ -172,7 +181,7 @@ export const filesInDatabase = () => !!process.env.DATABASE_URL;
 function fileSql() {
   const url = process.env.DATABASE_URL!;
   const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres>; __acFilesInit?: Promise<unknown> };
-  const sql = (gs.__acSql ??= postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 5, prepare: false }));
+  const sql = (gs.__acSql ??= connect(url));
   gs.__acFilesInit ??= sql.unsafe(
     "create table if not exists ac_files (id text primary key, mime text not null, data bytea not null, created_at timestamptz not null default now())",
   );

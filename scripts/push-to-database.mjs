@@ -40,7 +40,7 @@ try {
     for (const d of docs) {
       // keep the original order (the app sorts by created_at)
       await sql.unsafe(
-        `insert into ${t} (id, data, created_at) values ($1, $2::jsonb, now() + ($3 || ' milliseconds')::interval)
+        `insert into ${t} (id, data, created_at) values ($1, $2::text::jsonb, now() + ($3 || ' milliseconds')::interval)
          on conflict (id) do update set data = excluded.data, updated_at = now()`,
         [d.id, JSON.stringify(d), String(i++)],
       );
