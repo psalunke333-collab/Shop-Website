@@ -90,22 +90,44 @@ function tableName(c: CollectionName) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const asDoc = (v: unknown): any => (typeof v === "string" ? JSON.parse(v) : v);
 
-/** One small pool per server instance. Use the Supabase *session* pooler (port 5432): the transaction pooler (6543) stalls on pipelined queries. */
-function connect(url: string) {
-  return postgres(url, { ssl: url.includes("localhost") ? false : "require", max: 3, idle_timeout: 20, connect_timeout: 15, prepare: false, onnotice: () => {} });
+/**
+ * One small pool per server instance, for the Supabase *transaction* pooler (port 6543).
+ * At most MAX queries run at once, so a connection never gets a second query before the first
+ * finishes – the pooler stalls on such pipelined queries.
+ */
+const MAX_CONN = 3;
+type Sql = { unsafe: (text: string, params?: unknown[]) => Promise<Record<string, unknown>[] & { count: number }> };
+function connect(url: string): Sql {
+  const pool = postgres(url, { ssl: url.includes("localhost") ? false : "require", max: MAX_CONN, idle_timeout: 20, connect_timeout: 15, prepare: false, onnotice: () => {} });
+  let active = 0;
+  const waiting: (() => void)[] = [];
+  return {
+    async unsafe(text, params) {
+      if (active >= MAX_CONN) await new Promise<void>((r) => waiting.push(r));
+      active++;
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (await pool.unsafe(text, params as any)) as unknown as Record<string, unknown>[] & { count: number };
+      } finally {
+        active--;
+        waiting.shift()?.();
+      }
+    },
+  };
 }
 
 function pgBackend(url: string): Backend {
-  const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres> };
+  const gs = globalThis as unknown as { __acSql?: Sql };
   const sql = (gs.__acSql ??= connect(url));
   return {
     async init() {
-      for (const c of ALL) {
-        await sql.unsafe(
-          `create table if not exists ${tableName(c)} (id text primary key, data jsonb not null, created_at timestamptz not null default now(), updated_at timestamptz not null default now())`,
-        );
-      }
-      const [{ n }] = await sql.unsafe(`select count(*)::int as n from ${tableName("settings")}`);
+      // one round trip for all tables (no parameters → sent as a single simple query)
+      await sql.unsafe(
+        ALL.map(
+          (c) => `create table if not exists ${tableName(c)} (id text primary key, data jsonb not null, created_at timestamptz not null default now(), updated_at timestamptz not null default now());`,
+        ).join("\n"),
+      );
+      const [{ n }] = (await sql.unsafe(`select count(*)::int as n from ${tableName("settings")}`)) as unknown as { n: number }[];
       if (n === 0) {
         const seed = buildSeed() as Store;
         for (const c of ALL) for (const d of seed[c]) await this.put(c, d as never);
@@ -180,7 +202,7 @@ export const filesInDatabase = () => !!process.env.DATABASE_URL;
 
 function fileSql() {
   const url = process.env.DATABASE_URL!;
-  const gs = globalThis as unknown as { __acSql?: ReturnType<typeof postgres>; __acFilesInit?: Promise<unknown> };
+  const gs = globalThis as unknown as { __acSql?: Sql; __acFilesInit?: Promise<unknown> };
   const sql = (gs.__acSql ??= connect(url));
   gs.__acFilesInit ??= sql.unsafe(
     "create table if not exists ac_files (id text primary key, mime text not null, data bytea not null, created_at timestamptz not null default now())",
