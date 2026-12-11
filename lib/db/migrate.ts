@@ -11,6 +11,9 @@ export const BASIC_COLORS: ProductColor[] = [
   { name: "Gold", hex: "#C9A227" }, { name: "Silver", hex: "#BFC3C7" }, { name: "Multicolour", hex: "linear-gradient(135deg,#E0A526,#B3122E,#1E8C5A,#5B2A86)" },
 ];
 
+/** Baby sizes in months, for Kids → Newborn. */
+export const NEWBORN_SIZES = ["0-3M", "3-6M", "6-12M", "12-18M"];
+
 type Legacy = Omit<Product, "sku" | "status" | "sellingPrice"> & Partial<Pick<Product, "sku" | "status" | "sellingPrice">>;
 
 /** Fills in the fields added with the admin portal (SKU, status, prices, size × colour stock). */
@@ -36,7 +39,7 @@ export async function migrate(backend: Backend) {
   if (s) {
     const have = new Set(s.colorOptions.map((c) => c.name.toLowerCase()));
     const add = BASIC_COLORS.filter((c) => !have.has(c.name.toLowerCase()));
-    const sizesMissing = ["Free Size"].filter((x) => !s.sizeOptions.includes(x));
+    const sizesMissing = ["Free Size", ...NEWBORN_SIZES].filter((x) => !s.sizeOptions.includes(x));
     if (add.length || sizesMissing.length) await backend.put("settings", { ...s, colorOptions: [...add, ...s.colorOptions], sizeOptions: [...s.sizeOptions, ...sizesMissing] });
   }
 }

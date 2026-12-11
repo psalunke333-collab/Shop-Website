@@ -20,6 +20,8 @@ export type ProductInput = {
   price: number;
   sellingPrice: number | null;
   discountPrice: number | null;
+  /** "Ask for the price": no price yet, customers ask on WhatsApp and can't order online. */
+  priceOnRequest?: boolean;
   sizes: string[];
   colors: ProductColor[];
   variantStock: Record<string, number>;
@@ -72,9 +74,9 @@ export function validateProductInput(input: ProductInput, existing: Product | nu
   if (!ctx.categories.some((c) => c.audience === input.audience && c.slug === input.categorySlug)) return "Choose a subcategory (e.g. Kurtis, Sarees).";
   if (input.description.trim().length < 10) return "Add a short description (at least 10 characters).";
   if (input.description.length > 3000) return "Description is too long (max 3000 characters).";
-  const pe = priceProblem(input.price, input.sellingPrice, input.discountPrice);
+  const pe = input.priceOnRequest ? null : priceProblem(input.price, input.sellingPrice, input.discountPrice);
   if (pe) return pe;
-  if (input.price > 1_000_000) return "Please check the price – it looks too high.";
+  if (!input.priceOnRequest && input.price > 1_000_000) return "Please check the price – it looks too high.";
   if (!input.sizes.length) return "Select at least one size.";
   if (input.sizes.length > 30 || input.sizes.some((s) => !s.trim() || s.length > 20 || s.includes("|"))) return "Please check the sizes.";
   if (new Set(input.sizes.map((s) => s.toLowerCase())).size !== input.sizes.length) return "A size is listed twice.";
@@ -107,7 +109,8 @@ export function buildProduct(input: ProductInput, existing: Product | null, all:
   const colors = input.colors.map((c) => ({ name: c.name.trim(), hex: c.hex }));
   const sizes = input.sizes.map((s) => s.trim());
   const { variantStock, stock } = normaliseStock(sizes, colors, input.variantStock);
-  const prices = resolvePrices(input.price, input.sellingPrice, input.discountPrice);
+  const ask = !!input.priceOnRequest;
+  const prices = ask ? { price: 0, sellingPrice: 0, discountPrice: null, salePrice: null } : resolvePrices(input.price, input.sellingPrice, input.discountPrice);
   const images = input.images;
   const tryOnIdx = Math.min(Math.max(0, Math.floor(input.tryOnImageIndex ?? existing?.tryOnImageIndex ?? 0)), Math.max(0, images.length - 1));
   // "auto" on a new product → pick from the subcategory (sarees/gowns = full outfit, kurtis/tops = top …)
@@ -122,10 +125,10 @@ export function buildProduct(input: ProductInput, existing: Product | null, all:
     audience: input.audience as Product["audience"],
     categorySlug: input.categorySlug,
     description: input.description.trim(),
-    // the "please ask us on WhatsApp" note only applies while the product had no price
+    // the old "please ask us on WhatsApp" note is not kept: the product page shows its own ask-for-price box
     details: input.details.map((d) => d.trim()).filter((d) => d && !ASK_LINE.test(d)).slice(0, 20),
     ...prices,
-    priceOnRequest: false,
+    priceOnRequest: ask,
     images,
     tryOnImageIndex: tryOnIdx,
     tryOnCategory: tryCat,

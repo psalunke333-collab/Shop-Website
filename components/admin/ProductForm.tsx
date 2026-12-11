@@ -3,12 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { startTransition, useActionState, useMemo, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Camera, ChevronDown, Eye, ImagePlus, Loader2, RefreshCw, Sparkles, Star, Trash2 } from "lucide-react";
-import { saveProduct } from "@/app/admin/actions";
+import { AlertCircle, ArrowLeft, ArrowRight, Camera, ChevronDown, Eye, ImagePlus, Loader2, MessageCircle, Plus, RefreshCw, Sparkles, Star, Trash2 } from "lucide-react";
+import { quickAddCategory, saveProduct } from "@/app/admin/actions";
 import type { Category, Product, ProductColor } from "@/lib/types";
 import { COLLECTIONS } from "@/lib/site";
 import { inr } from "@/lib/format";
-import { priceProblem, resolvePrices, variantQty, vkey } from "@/lib/variants";
+import { onRequest, priceProblem, resolvePrices, variantQty, vkey } from "@/lib/variants";
 import { ASK_LINE } from "@/lib/product-input-shared";
 import { uploadPhoto } from "./uploadPhoto";
 import { FormMsg } from "./ui";
@@ -58,6 +58,8 @@ export default function ProductForm({
   // prices
   // a "Price on request" product has no real price yet: start with empty boxes, not 0
   const noPrice = !p || p.priceOnRequest || !p.price;
+  // "Ask for the price": publish without a price; customers ask on WhatsApp
+  const [askPrice, setAskPrice] = useState(!!p && onRequest(p));
   const [mrp, setMrp] = useState(noPrice ? "" : String(p.price));
   const [selling, setSelling] = useState(noPrice ? "" : String(p.sellingPrice ?? p.salePrice ?? p.price));
   const [discount, setDiscount] = useState(p?.discountPrice ? String(p.discountPrice) : "");
@@ -76,10 +78,30 @@ export default function ProductForm({
   const [fillAll, setFillAll] = useState("");
   const [more, setMore] = useState(false);
 
-  const cats = useMemo(() => categories.filter((c) => c.audience === audience), [categories, audience]);
+  const [catList, setCatList] = useState(categories);
+  const cats = useMemo(() => catList.filter((c) => c.audience === audience), [catList, audience]);
+  const [newCat, setNewCat] = useState<string | null>(null); // null = box closed
+  const [catBusy, setCatBusy] = useState(false);
+  const [catErr, setCatErr] = useState("");
+  const addCategory = async () => {
+    setCatBusy(true);
+    setCatErr("");
+    try {
+      const r = await quickAddCategory(newCat ?? "", audience);
+      if (r.error || !r.category) return setCatErr(r.error ?? "Couldn't add it. Please try again.");
+      const c = r.category;
+      setCatList((cur) => (cur.some((x) => x.id === c.id) ? cur : [...cur, { ...c, sort: 999 }]));
+      setCategorySlug(c.slug);
+      setNewCat(null);
+    } catch {
+      setCatErr("Couldn't add it. Please check the internet and try again.");
+    } finally {
+      setCatBusy(false);
+    }
+  };
   // kids' sizes are ages ("2-3Y"); show the ones that fit the chosen category, plus anything already selected
   const sizeList = useMemo(() => {
-    const fits = sizeOptions.filter((s) => s === "Free Size" || (audience === "kids") === /\d\s*Y$/i.test(s));
+    const fits = sizeOptions.filter((s) => s === "Free Size" || (audience === "kids") === /\d\s*[YM]$/i.test(s));
     return Array.from(new Set([...fits, ...sizes]));
   }, [sizeOptions, sizes, audience]);
   const colorList = useMemo(() => [...colorOptions, ...colors.filter((c) => !colorOptions.some((o) => o.name === c.name))], [colorOptions, colors]);
@@ -134,8 +156,8 @@ export default function ProductForm({
   const nMrp = Number(mrp) || 0;
   const nSelling = selling === "" ? null : Number(selling);
   const nDiscount = discount === "" ? null : Number(discount);
-  const priceErr = mrp === "" ? null : priceProblem(nMrp, nSelling, nDiscount);
-  const pays = nMrp > 0 && !priceErr ? resolvePrices(nMrp, nSelling, nDiscount) : null;
+  const priceErr = askPrice || mrp === "" ? null : priceProblem(nMrp, nSelling, nDiscount);
+  const pays = !askPrice && nMrp > 0 && !priceErr ? resolvePrices(nMrp, nSelling, nDiscount) : null;
   const payAmount = pays ? pays.salePrice ?? pays.price : 0;
   const offPct = pays && pays.salePrice ? Math.round(((nMrp - pays.salePrice) / nMrp) * 100) : 0;
 
@@ -266,7 +288,30 @@ export default function ProductForm({
                 <option value="">Choose…</option>
                 {cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
               </select>
-              <span className="mt-1 block text-xs text-plum-900/50">Missing one? Add it under <Link href="/admin/categories" className="underline">Categories</Link>.</span>
+              {newCat === null ? (
+                <button type="button" onClick={() => { setNewCat(""); setCatErr(""); }} className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-plum-700 underline-offset-2 hover:underline">
+                  <Plus className="size-3.5" /> New subcategory under {audience === "ladies" ? "Ladies Wear" : "Kids Wear"}
+                </button>
+              ) : (
+                <div className="mt-2 rounded-xl border border-lilac-200 bg-lilac-50/60 p-2">
+                  <div className="flex gap-2">
+                    <input
+                      autoFocus
+                      value={newCat}
+                      onChange={(e) => setNewCat(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!catBusy) addCategory(); } }}
+                      maxLength={40}
+                      className="input py-2"
+                      placeholder={audience === "kids" ? "e.g. Newborn" : "e.g. Palazzos"}
+                      aria-label="New subcategory name"
+                    />
+                    <button type="button" disabled={catBusy} onClick={addCategory} className="btn-primary shrink-0 px-3 py-2 text-xs">{catBusy ? <Loader2 className="size-4 animate-spin" /> : "Add"}</button>
+                    <button type="button" onClick={() => setNewCat(null)} className="shrink-0 px-2 text-xs text-plum-900/60">Cancel</button>
+                  </div>
+                  {catErr && <p className="mt-1 text-xs text-red-600">{catErr}</p>}
+                  <p className="mt-1 text-[11px] text-plum-900/50">Photo and order can be changed later under <Link href="/admin/categories" className="underline">Categories</Link>.</p>
+                </div>
+              )}
             </F>
             <F label="Product code / SKU *">
               <div className="flex gap-2">
@@ -282,6 +327,21 @@ export default function ProductForm({
 
         {/* 3. Price */}
         <Box step={3} title="Price">
+          <input type="hidden" name="priceOnRequest" value={askPrice ? "on" : ""} />
+          <div className="mb-4 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setAskPrice(false)} aria-pressed={!askPrice} className={`rounded-xl border-2 px-3 py-3 text-sm font-medium transition ${!askPrice ? "border-plum-700 bg-lilac-50 text-plum-900" : "border-lilac-200 text-plum-900/70"}`}>
+              ₹ Enter the price
+            </button>
+            <button type="button" onClick={() => setAskPrice(true)} aria-pressed={askPrice} className={`flex items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-3 text-sm font-medium transition ${askPrice ? "border-plum-700 bg-lilac-50 text-plum-900" : "border-lilac-200 text-plum-900/70"}`}>
+              <MessageCircle className="size-4" /> Ask for the price
+            </button>
+          </div>
+          {askPrice ? (
+            <p className="rounded-xl bg-lilac-50 px-4 py-3 text-sm text-plum-900/80">
+              Customers will see <b>&ldquo;Price on request&rdquo;</b> and an <b>Ask on WhatsApp</b> button instead of Add to Bag. You can add the price any time later by editing this product.
+            </p>
+          ) : (
+          <>
           <div className="grid gap-4 sm:grid-cols-3">
             <F label="Original price (MRP) ₹ *"><input type="number" inputMode="numeric" name="price" required min={1} value={mrp} onChange={(e) => setMrp(e.target.value)} className="input" placeholder="1999" /></F>
             <F label="Selling price ₹ *"><input type="number" inputMode="numeric" name="sellingPrice" required min={1} value={selling} onChange={(e) => setSelling(e.target.value)} className="input" placeholder="1499" /></F>
@@ -294,6 +354,8 @@ export default function ProductForm({
               Customers see: <b className="text-lg text-plum-900">{inr(payAmount)}</b>
               {offPct > 0 && <><s className="text-plum-900/45">{inr(nMrp)}</s><span className="rounded-full bg-plum-800 px-2 py-0.5 text-xs font-semibold text-white">{offPct}% OFF</span></>}
             </p>
+          )}
+          </>
           )}
         </Box>
 

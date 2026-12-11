@@ -65,6 +65,7 @@ export async function saveProduct(_: Result, fd: FormData): Promise<Result> {
     price: num(fd, "price") ?? 0,
     sellingPrice: num(fd, "sellingPrice"),
     discountPrice: num(fd, "discountPrice"),
+    priceOnRequest: fd.get("priceOnRequest") === "on",
     sizes,
     colors,
     variantStock,
@@ -153,6 +154,23 @@ export async function saveCategory(_: Result, fd: FormData): Promise<Result> {
   await db.put("categories", { id: existing?.id ?? newId("c"), slug, name, audience: audience as "ladies" | "kids", image, sort: Number(str(fd, "sort")) || existing?.sort || all.length });
   revalidateStore();
   return { ok: "Category saved" };
+}
+
+/** "+ New subcategory" inside the product form: adds it and hands it back so the form can select it. */
+export async function quickAddCategory(name: string, audience: string): Promise<{ error?: string; category?: { id: string; slug: string; name: string; audience: "ladies" | "kids" } }> {
+  await requireAdmin();
+  const clean = String(name ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+  if (clean.length < 2) return { error: "Enter the subcategory name (at least 2 letters)." };
+  if (audience !== "ladies" && audience !== "kids") return { error: "Choose Ladies Wear or Kids Wear first." };
+  const slug = slugify(clean);
+  if (!slug) return { error: "Please use letters or numbers in the name." };
+  const all = await db.all("categories");
+  const same = all.find((c) => c.audience === audience && (c.slug === slug || c.name.toLowerCase() === clean.toLowerCase()));
+  if (same) return { category: { id: same.id, slug: same.slug, name: same.name, audience: same.audience } };
+  const category = { id: newId("c"), slug, name: clean, audience: audience as "ladies" | "kids", sort: Math.max(0, ...all.filter((c) => c.audience === audience).map((c) => c.sort || 0)) + 1 };
+  await db.put("categories", category);
+  revalidateStore();
+  return { category };
 }
 
 export async function deleteCategory(id: string) {

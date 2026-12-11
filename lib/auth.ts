@@ -8,6 +8,8 @@ import type { User } from "./types";
 
 export const SESSION_COOKIE = "ac_session";
 const MAX_AGE = 60 * 60 * 24 * 14; // 14 days
+/** Admin sign-ins end when the browser closes, or after 8 hours: the ID and password are asked again. */
+const ADMIN_MAX_AGE = 60 * 60 * 8;
 
 export function authSecret() {
   const s = process.env.AUTH_SECRET;
@@ -18,17 +20,19 @@ export function authSecret() {
 export type SessionPayload = { uid: string; role: "customer" | "admin"; sv: number };
 
 export async function createSession(user: Pick<User, "id" | "role" | "sessionVersion">) {
+  const admin = user.role === "admin";
   const token = await new SignJWT({ uid: user.id, role: user.role, sv: user.sessionVersion ?? 0 })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
+    .setExpirationTime(`${admin ? ADMIN_MAX_AGE : MAX_AGE}s`)
     .sign(authSecret());
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: MAX_AGE,
+    // admins get a browser-session cookie (no maxAge): closing the browser signs them out
+    ...(admin ? {} : { maxAge: MAX_AGE }),
   });
 }
 
