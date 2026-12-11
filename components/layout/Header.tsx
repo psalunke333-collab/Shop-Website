@@ -163,6 +163,12 @@ export default function Header({ announcement, ladies, kids }: { announcement: s
               </Link>
             )}
             <Link href="/track-order" className="btn-ghost w-full">Track Order</Link>
+            {user?.role !== "admin" && (
+              // store owner's way in: /admin opens the dashboard, or the admin login page when signed out
+              <Link href="/admin" className="flex items-center justify-center gap-1.5 pt-1 text-xs text-plum-900/50 hover:text-plum-700" onClick={() => setMobileOpen(false)}>
+                <LayoutDashboard className="size-3.5" /> Admin login
+              </Link>
+            )}
           </div>
         </aside>
       </div>

@@ -39,7 +39,7 @@ export default function Footer({ settings }: { settings: StoreSettings }) {
           </div>
         </div>
         <FooterCol title="Shop" links={[["Ladies Wear", "/ladies-wear"], ["Kids Wear", "/kids-wear"], ["New Arrivals", "/new-arrivals"], ["Offers", "/offers"], ["Wedding Collection", "/collections/wedding"], ["Navratri Collection", "/collections/navratri"]]} />
-        <FooterCol title="Help" links={[["My Account", "/account"], ["Track Order", "/track-order"], ["Wishlist", "/wishlist"], ["Size Guide", "/size-guide"], ["Privacy Policy", "/privacy"], ["About Us", "/about"]]} />
+        <FooterCol title="Help" links={[["My Account", "/account"], ["Track Order", "/track-order"], ["Wishlist", "/wishlist"], ["Size Guide", "/size-guide"], ["Privacy Policy", "/privacy"], ["About Us", "/about"], ["Admin login", "/admin"]]} />
         <div className="space-y-3 text-sm">
           <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.25em] text-white">Visit the boutique</h3>
           <a href={mapsSearchUrl(s.address)} target="_blank" rel="noopener noreferrer" className="flex gap-3 text-lilac-200/80 hover:text-white">
