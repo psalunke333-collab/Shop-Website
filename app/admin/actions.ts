@@ -11,6 +11,7 @@ import { ensureVariantStock, normaliseStock, priceProblem, resolvePrices, vkey }
 import { setOrderStatus } from "@/lib/orders";
 import { sendEmail, sendWhatsApp } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
+import { GA_ID_RE } from "@/components/layout/GoogleAnalytics";
 import type { Banner, Coupon, OrderStatus, ProductColor, StoreSettings } from "@/lib/types";
 
 type Result = { ok?: string; error?: string } | null;
@@ -376,6 +377,12 @@ export async function saveSettings(_: Result, fd: FormData): Promise<Result> {
     const v = str(fd, k);
     if (v && !/^https:\/\//.test(v)) return { error: `${k} link must start with https://` };
   }
+  const gaId = str(fd, "googleAnalyticsId").toUpperCase();
+  if (gaId && !GA_ID_RE.test(gaId)) return { error: "Google Analytics ID should look like G-AB12CD34EF (from Admin → Data streams in Google Analytics)." };
+  // accept the bare code or the whole <meta name="google-site-verification" content="…"> tag
+  const gsvRaw = str(fd, "googleSiteVerification");
+  const gsv = gsvRaw.match(/content=["']([^"']+)["']/)?.[1] ?? gsvRaw;
+  if (gsv && !/^[A-Za-z0-9_-]{10,100}$/.test(gsv)) return { error: "Paste the Search Console code (or the whole meta tag) from Search Console → HTML tag." };
   const days = fd.getAll("hoursDay").map(String);
   const times = fd.getAll("hoursTime").map(String);
   let gallery = cur.instagramGallery;
@@ -401,6 +408,8 @@ export async function saveSettings(_: Result, fd: FormData): Promise<Result> {
     shippingFee: Math.max(0, Number(str(fd, "shippingFee")) || 0),
     announcement: str(fd, "announcement"),
     instagramGallery: gallery,
+    googleAnalyticsId: gaId,
+    googleSiteVerification: gsv,
   };
   await db.put("settings", next);
   revalidateStore();

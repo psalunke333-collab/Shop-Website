@@ -203,6 +203,10 @@ export interface StoreSettings {
   sizeOptions: string[];
   colorOptions: ProductColor[];
   instagramGallery: string[];
+  /** Google Analytics 4 Measurement ID (G-…); empty = analytics off. */
+  googleAnalyticsId?: string;
+  /** Google Search Console "HTML tag" verification code. */
+  googleSiteVerification?: string;
 }
 
 export interface Subscriber {

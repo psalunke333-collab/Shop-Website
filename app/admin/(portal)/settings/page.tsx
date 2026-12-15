@@ -44,6 +44,21 @@ export default async function Settings() {
             <label className="sm:col-span-3"><span className="label">Top announcement bar</span><input name="announcement" defaultValue={s.announcement} className="input" /></label>
           </div>
         </Panel>
+        <Panel title="Google Analytics & Search Console">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label>
+              <span className="label">Google Analytics Measurement ID</span>
+              <input name="googleAnalyticsId" defaultValue={s.googleAnalyticsId ?? ""} className="input uppercase" placeholder="G-XXXXXXXXXX" />
+              <span className="mt-1 block text-xs text-plum-900/50">Visitors, pages viewed, where they came from. Leave empty to turn off.</span>
+            </label>
+            <label>
+              <span className="label">Search Console verification code</span>
+              <input name="googleSiteVerification" defaultValue={s.googleSiteVerification ?? ""} className="input" placeholder="Paste the HTML tag or its code" />
+              <span className="mt-1 block text-xs text-plum-900/50">For SEO: Google searches and positions. Sitemap: <b>/sitemap.xml</b></span>
+            </label>
+          </div>
+          <p className="mt-3 text-xs text-plum-900/55">{s.googleAnalyticsId ? `✅ Analytics is on (${s.googleAnalyticsId}). Admin pages are never tracked.` : "ℹ️ Analytics is off."}</p>
+        </Panel>
         <Panel title="Instagram gallery (homepage)">
           <p className="mb-3 text-xs text-plum-900/60">Upload your favourite Instagram photos. Untick a photo to remove it.</p>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">

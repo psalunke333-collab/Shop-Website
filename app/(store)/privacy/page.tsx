@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const s = await getSettings();
   return (
     <article className="container-x prose-like max-w-3xl py-14 text-plum-900/85 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:text-plum-900 [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:space-y-1.5">
       <p className="eyebrow">Policies</p>
@@ -33,6 +35,13 @@ export default function PrivacyPage() {
 
       <h2>Photo reviews</h2>
       <p>If you add a photo to a product review, you allow us to display it with your review on this website. Contact us to have it removed anytime.</p>
+
+      {s.googleAnalyticsId && (
+        <>
+          <h2>Website analytics</h2>
+          <p>We use Google Analytics to understand how visitors use this website (pages viewed, device type, approximate location, how you found us). It sets cookies in your browser. It does not receive your name, phone, address or payment details. You can block it with your browser&apos;s privacy settings or Google&apos;s opt-out add-on.</p>
+        </>
+      )}
 
       <h2>Contact</h2>
       <p>For any privacy request – including deleting your account data – please contact us via the Contact page or WhatsApp.</p>
