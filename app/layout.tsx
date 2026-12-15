@@ -27,10 +27,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     // suppressHydrationWarning: the dark-mode class is added before React loads
     <html lang="en-IN" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
-      </head>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <ShopProvider initialUser={sessionInfo}>{children}</ShopProvider>
       </body>
     </html>
