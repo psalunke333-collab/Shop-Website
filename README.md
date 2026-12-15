@@ -68,7 +68,7 @@ The admin account is created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` the **first**
 
 ## 3. First things to do (store owner)
 
-1. **Admin → Store Settings:** check the **phone number, email, Facebook link and business hours**. These were left blank on purpose rather than guessed. The **WhatsApp business number is set to +91 84689 90636** (saved as `918468990636`), and every WhatsApp button on the site uses it. Instagram is already set to [@aparna_collections__](https://www.instagram.com/aparna_collections__/).
+1. **Admin → Store Settings:** check the **phone number, email, Facebook link and business hours**. These were left blank on purpose rather than guessed. The **WhatsApp business number is set to +91 84689 90636** (saved as `918468990636`), and every WhatsApp button on the site uses it. Instagram is already set to [@aparnacollections16](https://www.instagram.com/aparnacollections16/).
 2. **Add prices, sizes and stock to your products.** The catalogue now holds only the 25 real products from `Photos/Shop` (bags & clutches, kurti sets, suits and girls' frocks). The sample products were removed; a backup of the old data is in `.data/db.backup-before-shop-import-*.json`.
    - These products show **"Price on request"** with an **"Ask price & availability"** WhatsApp button, because no prices or stock were given. Customers can't add them to the bag yet.
    - Open each one in **Admin → Manage Products → Edit**, enter the prices, sizes and stock, and **Save**. Saving a price switches off "Price on request" for that product, and it becomes orderable. **Inventory & Prices** can do many at once.

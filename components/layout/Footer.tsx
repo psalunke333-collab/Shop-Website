@@ -10,7 +10,7 @@ import { waLink } from "@/lib/format";
 export default function Footer({ settings }: { settings: StoreSettings }) {
   const s = settings;
   return (
-    <footer className="mt-24 bg-plum-950 text-lilac-100">
+    <footer className="keep-light mt-24 bg-plum-950 text-lilac-100">
       <div className="border-b border-white/10">
         <div className="container-x grid items-center gap-6 py-12 md:grid-cols-2">
           <div>

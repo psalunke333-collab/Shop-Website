@@ -7,8 +7,8 @@ export const SLOGAN = "Your Style, Your Elegance – Only at Aparna Collections.
 export const STORE_ADDRESS =
   "Bhaskara H Wing, Shop No. 15, DSK Vishwa, Dhayari, Pune, Maharashtra, India";
 
-export const INSTAGRAM_URL = "https://www.instagram.com/aparna_collections__/";
-export const INSTAGRAM_HANDLE = "@aparna_collections__";
+export const INSTAGRAM_URL = "https://www.instagram.com/aparnacollections16/";
+export const INSTAGRAM_HANDLE = "@aparnacollections16";
 
 export const mapsEmbedUrl = (address: string) =>
   `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;

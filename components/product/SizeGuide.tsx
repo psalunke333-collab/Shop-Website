@@ -33,7 +33,7 @@ export default function SizeGuide({ audience }: { audience: Audience }) {
         <Ruler className="size-3.5" /> Size guide
       </button>
       {open && (
-        <div className="fixed inset-0 z-[85] grid place-items-center bg-plum-950/50 p-4 animate-fade-in" role="dialog" aria-modal="true" aria-label="Size guide" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-[85] grid place-items-center bg-plum-950/50 p-4 animate-fade-in dark:bg-black/60" role="dialog" aria-modal="true" aria-label="Size guide" onClick={() => setOpen(false)}>
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-ivory p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between">
               <h2 className="font-display text-3xl font-semibold">Size Guide</h2>

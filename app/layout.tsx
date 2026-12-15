@@ -4,6 +4,7 @@ import "./globals.css";
 import { ShopProvider } from "@/components/providers/ShopProvider";
 import { currentUser } from "@/lib/auth";
 import { SITE_URL, SLOGAN } from "@/lib/site";
+import { THEME_INIT } from "@/components/layout/ThemeToggle";
 
 const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-cormorant" });
 const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-jost" });
@@ -24,7 +25,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = await currentUser();
   const sessionInfo = user ? { id: user.id, name: user.name, email: user.email, role: user.role, loyaltyPoints: user.loyaltyPoints } : null;
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
+    // suppressHydrationWarning: the dark-mode class is added before React loads
+    <html lang="en-IN" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body>
         <ShopProvider initialUser={sessionInfo}>{children}</ShopProvider>
       </body>

@@ -21,7 +21,7 @@ export default function CartDrawer({ freeShippingThreshold }: { freeShippingThre
 
   return (
     <div className={`fixed inset-0 z-[75] ${cartOpen ? "" : "pointer-events-none"}`} aria-hidden={!cartOpen}>
-      <div className={`absolute inset-0 bg-plum-950/40 transition-opacity duration-300 ${cartOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setCartOpen(false)} />
+      <div className={`absolute inset-0 bg-plum-950/40 dark:bg-black/60 transition-opacity duration-300 ${cartOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setCartOpen(false)} />
       <aside role="dialog" aria-label="Shopping bag" className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-ivory shadow-2xl transition-transform duration-300 ${cartOpen ? "visible translate-x-0" : "invisible translate-x-full"}`}>
         <div className="flex items-center justify-between border-b border-lilac-100 px-6 py-5">
           <h2 className="font-display text-2xl font-semibold">Your Bag <span className="text-base text-plum-900/50">({cart.reduce((s, l) => s + l.qty, 0)})</span></h2>

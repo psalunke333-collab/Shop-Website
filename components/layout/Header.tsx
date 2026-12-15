@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Heart, Menu, Search, ShoppingBag, User, X, ChevronDown, LayoutDashboard } from "lucide-react";
 import Logo from "./Logo";
 import SearchBox from "./SearchBox";
+import ThemeToggle from "./ThemeToggle";
 import { useShop } from "@/components/providers/ShopProvider";
 
 type Cat = { slug: string; name: string };
@@ -44,7 +45,7 @@ export default function Header({ announcement, ladies, kids }: { announcement: s
   return (
     <>
       {announcement && (
-        <div className="bg-plum-900 text-white">
+        <div className="keep-light bg-plum-900 text-white">
           <div className="container-x overflow-hidden py-2 text-center text-[11px] tracking-[0.15em] sm:text-xs">{announcement}</div>
         </div>
       )}
@@ -105,6 +106,7 @@ export default function Header({ announcement, ladies, kids }: { announcement: s
               <ShoppingBag className="size-5" />
               {cartCount > 0 && <Badge n={cartCount} />}
             </button>
+            <ThemeToggle />
           </div>
         </div>
         {searchOpen && (
@@ -118,7 +120,7 @@ export default function Header({ announcement, ladies, kids }: { announcement: s
 
       {/* Mobile drawer */}
       <div className={`fixed inset-0 z-[60] lg:hidden ${mobileOpen ? "" : "pointer-events-none"}`} aria-hidden={!mobileOpen}>
-        <div className={`absolute inset-0 bg-plum-950/40 transition-opacity ${mobileOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setMobileOpen(false)} />
+        <div className={`absolute inset-0 bg-plum-950/40 dark:bg-black/60 transition-opacity ${mobileOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setMobileOpen(false)} />
         <aside className={`absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-ivory shadow-2xl transition-transform duration-300 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex items-center justify-between border-b border-lilac-100 p-4">
             <Logo compact />

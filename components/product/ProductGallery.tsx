@@ -57,7 +57,7 @@ export default function ProductGallery({ images, name }: { images: string[]; nam
         )}
       </div>
       {lightbox && (
-        <div className="fixed inset-0 z-[90] bg-plum-950/95 animate-fade-in" role="dialog" aria-modal="true" aria-label="Image viewer">
+        <div className="keep-light fixed inset-0 z-[90] bg-plum-950/95 animate-fade-in" role="dialog" aria-modal="true" aria-label="Image viewer">
           <button onClick={() => setLightbox(false)} className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-3 text-white hover:bg-white/20" aria-label="Close"><X className="size-5" /></button>
           <div className="relative h-full w-full">
             <Image src={list[i].replace(/w=\d+/, "w=1800")} alt={name} fill sizes="100vw" className="object-contain" />

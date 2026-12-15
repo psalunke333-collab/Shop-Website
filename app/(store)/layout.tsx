@@ -16,7 +16,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         ladies={ladies.map((c) => ({ slug: c.slug, name: c.name }))}
         kids={kids.map((c) => ({ slug: c.slug, name: c.name }))}
       />
-      <main className="min-h-[60vh]">{children}</main>
+      <main data-store className="min-h-[60vh]">{children}</main>
       <Footer settings={settings} />
       <CartDrawer freeShippingThreshold={settings.freeShippingThreshold} shippingFee={settings.shippingFee} />
       <WhatsAppFloat number={settings.whatsapp} />

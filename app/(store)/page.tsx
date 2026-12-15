@@ -84,7 +84,7 @@ export default async function Home() {
       {/* seasonal banners */}
       <section className="container-x mt-20 grid gap-5 md:grid-cols-3">
         {COLLECTIONS.filter((c) => ["navratri", "diwali", "wedding"].includes(c.slug)).map((c, i) => (
-          <Link key={c.slug} href={`/collections/${c.slug}`} className={`group relative overflow-hidden rounded-3xl ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[4/3]"}`}>
+          <Link key={c.slug} href={`/collections/${c.slug}`} className={`keep-light group relative overflow-hidden rounded-3xl ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[4/3]"}`}>
             <Image src={c.image} alt={c.name} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover object-top transition duration-700 group-hover:scale-105" />
             <div className={`absolute inset-0 bg-gradient-to-t ${c.accent} via-transparent to-transparent`} />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white">
@@ -95,7 +95,7 @@ export default async function Home() {
             </div>
           </Link>
         ))}
-        <div className="relative overflow-hidden rounded-3xl bg-plum-800 p-8 text-white md:col-span-2">
+        <div className="keep-light relative overflow-hidden rounded-3xl bg-plum-800 p-8 text-white md:col-span-2">
           <p className="eyebrow text-lilac-300">The Aparna promise</p>
           <p className="mt-3 max-w-lg font-display text-3xl italic leading-snug sm:text-4xl">“{SLOGAN}”</p>
           <Link href="/about" className="btn mt-6 bg-white text-plum-900 hover:bg-lilac-100">Our story</Link>
@@ -109,16 +109,18 @@ export default async function Home() {
         <ProductRail products={newArrivals} />
       </section>
 
-      {/* trending */}
-      <section className="container-x mt-24">
-        <SectionHeader eyebrow="Loved right now" title="Trending Products" href="/ladies-wear?sort=popular" />
-        <ProductRail products={trending} />
-      </section>
+      {/* trending – shown once a product is ticked "Trending" in the admin */}
+      {trending.length > 0 && (
+        <section className="container-x mt-24">
+          <SectionHeader eyebrow="Loved right now" title="Trending Products" href="/ladies-wear?sort=popular" />
+          <ProductRail products={trending} />
+        </section>
+      )}
 
       {/* offer with countdown */}
       {offer && (
         <section className="container-x mt-24">
-          <div className="relative overflow-hidden rounded-3xl">
+          <div className="keep-light relative overflow-hidden rounded-3xl">
             <Image src={offer.image} alt="" fill sizes="100vw" className="object-cover object-[center_30%]" />
             <div className="absolute inset-0 bg-gradient-to-r from-plum-950/90 via-plum-900/70 to-plum-900/10" />
             <div className="relative grid gap-8 p-8 text-white sm:p-14 md:grid-cols-2">

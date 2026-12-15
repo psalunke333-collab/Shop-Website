@@ -16,7 +16,7 @@ export default function HeroSlider({ banners }: { banners: Banner[] }) {
   }, [n]);
   if (!n) return null;
   return (
-    <section className="relative h-[78vh] min-h-[520px] overflow-hidden bg-plum-950" aria-roledescription="carousel" aria-label="Featured collections">
+    <section className="keep-light relative h-[78vh] min-h-[520px] overflow-hidden bg-plum-950" aria-roledescription="carousel" aria-label="Featured collections">
       {banners.map((b, k) => (
         <div key={b.id} className={`absolute inset-0 transition-opacity duration-1000 ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={k !== i}>
           <Image src={b.image} alt={b.title} fill priority={k === 0} sizes="100vw" className={`object-cover object-[center_25%] transition-transform duration-[7000ms] ease-out ${k === i ? "scale-105" : "scale-100"}`} />

@@ -155,7 +155,7 @@ export default function Filters({ options }: { options: FilterOptions }) {
       <aside className="hidden lg:block">{body}</aside>
       {open && (
         <div className="fixed inset-0 z-[65] lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-          <div className="absolute inset-0 bg-plum-950/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-plum-950/40 dark:bg-black/60" onClick={() => setOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-ivory p-6 animate-fade-up">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-2xl font-semibold">Filters</h2>

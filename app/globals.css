@@ -80,5 +80,56 @@
   @apply animate-shimmer;
 }
 
+/*
+ * Dark mode (website only – the admin portal stays light).
+ * The moon/sun button in the header puts class="dark" on <html>; the store layout carries
+ * data-store. The colour palette is flipped light ↔ dark, so every page follows without
+ * per-component changes. Areas that are already dark in light mode (footer, announcement bar,
+ * text over photos) carry class="keep-light" and keep their normal colours.
+ */
+@custom-variant dark (&:where(html.dark:has([data-store]) *));
+
+html.dark:has([data-store]) {
+  color-scheme: dark;
+  --color-ivory: #14101b;
+  --color-cream: #1b1524;
+  --color-white: #1f1829;
+  --color-lilac-50: #241b31;
+  --color-lilac-100: #2d2240;
+  --color-lilac-200: #3d2f53;
+  --color-lilac-300: #57466f;
+  --color-lilac-400: #7c679c;
+  --color-plum-500: #ab8fd6;
+  --color-plum-600: #c0a6e8;
+  --color-plum-700: #d0bcf0;
+  --color-plum-800: #dccff2;
+  --color-plum-900: #ece5f8;
+  --color-plum-950: #f6f2fc;
+  --color-brand: #ec74d9;
+  --color-gold: #d1ad66;
+  --color-gold-light: #5b4a2b;
+}
+html.dark:has([data-store]) .skeleton { background-image: linear-gradient(90deg, #241b31 0, #2d2240 50%, #241b31 100%); }
+html.dark:has([data-store]) .keep-light {
+  color-scheme: light;
+  --color-ivory: #fbf9f7;
+  --color-cream: #f5f0ea;
+  --color-white: #fff;
+  --color-plum-950: #1f0f2e;
+  --color-plum-900: #2e1645;
+  --color-plum-800: #3d1e5c;
+  --color-plum-700: #4f2878;
+  --color-plum-600: #6b3fa0;
+  --color-plum-500: #8459b8;
+  --color-lilac-400: #a98bd3;
+  --color-lilac-300: #c6b2e4;
+  --color-lilac-200: #ddd0ef;
+  --color-lilac-100: #eee7f7;
+  --color-lilac-50: #f7f3fc;
+  --color-brand: #b3169f;
+  --color-gold: #b8924a;
+  --color-gold-light: #e8d4a8;
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }

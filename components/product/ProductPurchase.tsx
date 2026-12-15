@@ -232,7 +232,7 @@ export default function ProductPurchase({
 
       <div className={`grid gap-2 ${ask ? "grid-cols-1" : "grid-cols-2"}`}>
         {!ask && <a href={waLink(whatsapp, askText)} target="_blank" rel="noopener noreferrer" className="btn-wa py-2.5 text-xs sm:text-sm"><WhatsAppIcon className="size-4" /> Ask about this</a>}
-        <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className="btn-outline border-[#25D366] py-2.5 text-xs text-[#128C7E] hover:bg-[#25D366] hover:text-white sm:text-sm"><WhatsAppIcon className="size-4" /> Share on WhatsApp</a>
+        <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className="btn-outline border-[#25D366] py-2.5 text-xs text-[#128C7E] dark:text-[#4fe08a] hover:bg-[#25D366] hover:text-white sm:text-sm"><WhatsAppIcon className="size-4" /> Share on WhatsApp</a>
       </div>
       <button onClick={share} className="flex items-center gap-1.5 text-xs text-plum-900/60 hover:text-plum-800"><Share2 className="size-3.5" /> Share or copy link</button>
 

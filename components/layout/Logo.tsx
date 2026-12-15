@@ -16,9 +16,19 @@ export default function Logo({ light = false, compact = false, small = false, cl
     <Link href={href} aria-label="APARNA COLLECTIONS – Ladies & Kids Wear – Home" className={`group inline-flex shrink-0 items-center gap-1.5 sm:gap-2 ${className}`}>
       <Image src="/brand/peacock.png" alt="" width={546} height={512} priority className={`w-auto shrink-0 transition-transform duration-500 group-hover:scale-105 ${mark}`} />
       <span className="flex flex-col items-center gap-1">
-        <Image src={light ? "/brand/wordmark-light.png" : "/brand/wordmark.png"} alt="" width={1218} height={360} priority className={`w-auto ${word}`} />
+        {light ? (
+          <Image src="/brand/wordmark-light.png" alt="" width={1218} height={360} priority className={`w-auto ${word}`} />
+        ) : (
+          <>
+            <Image src="/brand/wordmark.png" alt="" width={1218} height={360} priority className={`w-auto dark:hidden ${word}`} />
+            <Image src="/brand/wordmark-light.png" alt="" width={1218} height={360} className={`hidden w-auto dark:block ${word}`} />
+          </>
+        )}
         {!compact && (
-          <Image src={light ? "/brand/tagline-light.png" : "/brand/tagline.png"} alt="" width={1312} height={80} className={`h-auto w-[140px] ${small ? "" : "hidden sm:block sm:w-[150px]"}`} />
+          <>
+            <Image src={light ? "/brand/tagline-light.png" : "/brand/tagline.png"} alt="" width={1312} height={80} className={`h-auto w-[140px] ${light ? "" : "dark:!hidden"} ${small ? "" : "hidden sm:block sm:w-[150px]"}`} />
+            {!light && <Image src="/brand/tagline-light.png" alt="" width={1312} height={80} className={`h-auto w-[140px] !hidden ${small ? "dark:!block" : "sm:dark:!block sm:w-[150px]"}`} />}
+          </>
         )}
       </span>
     </Link>

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "About Us", description: "APARNA COLL
 export default function AboutPage() {
   return (
     <div>
-      <section className="relative h-[50vh] min-h-[360px] overflow-hidden">
+      <section className="keep-light relative h-[50vh] min-h-[360px] overflow-hidden">
         <Image src={img("1622218286192-95f6a20083c7", 1800)} alt="Boutique clothing rail" fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-plum-950/60" />
         <div className="container-x relative flex h-full flex-col justify-center text-white">

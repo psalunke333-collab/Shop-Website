@@ -145,7 +145,7 @@ export default function TryOnModal({
   const garment = productImage(current.images, current.tryOnImageIndex);
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-end justify-center bg-plum-950/60 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="AI Virtual Try-On">
+    <div className="fixed inset-0 z-[95] flex items-end justify-center bg-plum-950/60 backdrop-blur-sm dark:bg-black/60 animate-fade-in sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="AI Virtual Try-On">
       <div className="relative flex max-h-[96vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-ivory shadow-2xl sm:rounded-3xl">
         <header className="flex items-center justify-between border-b border-lilac-100 px-5 py-4 sm:px-7">
           <div>

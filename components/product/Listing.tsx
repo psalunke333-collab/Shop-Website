@@ -40,7 +40,7 @@ export default function Listing(props: ListingProps) {
 
   return (
     <div>
-      <section className={`relative overflow-hidden ${props.hero ? "h-56 sm:h-72" : "bg-lilac-50 py-12 sm:py-16"}`}>
+      <section className={`relative overflow-hidden ${props.hero ? "keep-light h-56 sm:h-72" : "bg-lilac-50 py-12 sm:py-16"}`}>
         {props.hero && (
           <>
             <Image src={props.hero} alt="" fill priority sizes="100vw" className="object-cover object-[center_30%]" />
